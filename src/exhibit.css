@@ -1,0 +1,68 @@
+.folio{
+  --ivory:#412e22;--gilt:#89613e;--carbon:#f6f1e6;--wine:#f3ecdc;
+  --ease:cubic-bezier(.22,.68,.19,1);
+  position:relative;isolation:isolate;overflow:hidden;height:100vh;height:100dvh;min-height:330px;
+  font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif;
+  background:var(--carbon);color:var(--ivory)
+}
+.folio button{background:none;border:none;padding:0;display:flex;align-items:center;color:inherit}
+.folio svg{width:3.6em;height:1.5em;transition:transform .48s var(--ease);overflow:visible}
+.folio button:focus-visible{outline:2px solid var(--gilt);outline-offset:6px}
+.folio-cover,.folio-index{position:absolute;inset:0}
+.folio-leaf{position:absolute;width:62%;height:auto;top:48%;right:54%;transform:translateY(-50%) rotate(-10deg);pointer-events:none;transition:transform .97s var(--ease)}
+.folio-title{position:absolute;right:11%;top:12%;font-size:min(12.5vw,20vh);transition:transform .75s var(--ease),opacity .4s}
+.folio-title h1{display:flex;flex-direction:row-reverse;gap:.12em;font:inherit;line-height:1;letter-spacing:.045em}
+.folio-title h1>*{writing-mode:vertical-rl;text-orientation:upright;white-space:nowrap;font-weight:400}
+.folio-title span{font-size:.254em;letter-spacing:.19em;color:var(--gilt);margin:7em 1em 0 0}
+.folio-title b:nth-child(2){margin-top:.82em}
+
+.folio .folio-start{position:absolute;bottom:8%;right:11%;font-size:clamp(17px,1.45vw,27px);letter-spacing:.23em;gap:2.4em;min-height:52px;transition:opacity .3s,transform .4s}
+.folio-start svg{color:var(--gilt)}
+.folio-start:hover svg{transform:translateX(14px)}
+.folio-start:active svg{transform:translateX(24px)}
+.folio-index{background:var(--wine);clip-path:inset(0 0 0 100%);transition:clip-path .83s var(--ease);pointer-events:none}
+.unfolded .folio-index{clip-path:inset(0);pointer-events:auto}
+.unfolded .folio-cover{pointer-events:none}
+.unfolded .folio-leaf{transform:translate(-100%,-50%) rotate(-4deg)}
+.unfolded .folio-title,.unfolded .folio-start{transform:translateX(-15vw);opacity:0}
+.folio .folio-back{position:absolute;top:4%;left:6%;min-height:44px;font-size:15px;letter-spacing:.2em;gap:1em;color:var(--gilt)}
+.folio-back svg{transform:rotate(180deg);width:2.3em}
+.folio-back:hover svg{transform:translateX(-7px) rotate(180deg)}
+.folio-index nav{display:flex;position:absolute;inset:14% 9% 8%;flex-direction:column;justify-content:space-evenly;align-items:flex-start;font-size:min(7.1vw,12.6vh)}
+.folio-row{position:relative;transform:translateX(9vw);opacity:0;transition:transform .83s var(--ease),opacity .45s}
+.folio-row:nth-child(2){align-self:center}
+.folio-row:nth-child(3){align-self:flex-end}
+.unfolded .folio-row{opacity:1;transform:none;transition-delay:.29s}
+.unfolded .folio-row:nth-child(2){transition-delay:.39s}
+.unfolded .folio-row:nth-child(3){transition-delay:.49s}
+.folio-row button:first-child{line-height:1.4;letter-spacing:.105em}
+.folio-row span{transition:color .25s,transform .45s var(--ease)}
+.folio-row svg{width:.84em;height:.6em;margin-left:.52em;color:var(--gilt);transition:transform .5s var(--ease)}
+.folio-row button:is(:hover,:focus-visible,:active,.chosen) span{transform:translateY(-.075em);color:#93643a}
+.folio-row button:is(:hover,:focus-visible,:active,.chosen) svg{transform:translateX(.25em)}
+.folio-row button.chosen span{transform:translateY(-.13em)}
+.folio .folio-reset{position:absolute;top:95%;font:14px/1.4 'Microsoft YaHei UI',sans-serif;color:var(--gilt);letter-spacing:.1em;padding:6px}
+.folio.leaving .folio-row{transition:opacity .28s}
+.folio.leaving .folio-row:not(:has(.chosen)){opacity:.08}
+.folio .folio-start{letter-spacing:.28em;gap:1.6em;border-bottom:1px solid #b19776}
+.folio-start svg{width:2.9em}
+.folio-row small{font:400 .35em/1 "Songti SC",SimSun,serif;color:var(--gilt);align-self:flex-start;margin:.65em 1.1em 0 0}
+.folio-row button:first-child{white-space:nowrap}
+.folio .folio-reset{white-space:nowrap;left:1.6em}
+@media(orientation:portrait){
+  .folio-leaf{max-width:none;width:min(113vw,56vh);right:34%;top:15%;transform:translateY(-50%) rotate(-12deg)}
+  .folio-title{right:7%;top:37%;font-size:min(23vw,12.3vh)}
+  .folio-title span{font-size:.265em;margin:6.45em 1em 0 0}
+  .folio .folio-start{right:9%;bottom:max(8%,env(safe-area-inset-bottom));font-size:clamp(17px,5vw,26px);min-height:48px}
+  .folio .folio-back{left:8%;top:max(5%,env(safe-area-inset-top));font-size:14px}
+  .folio-index nav{inset:16% 7% 11%;font-size:min(8.8vw,8vh);justify-content:space-around}
+  .folio-row button:first-child{letter-spacing:.065em}
+  .folio-row svg{margin-left:.4em;width:1.05em}
+  .folio-row small{font-size:max(14px,.4em);margin-right:.9em}
+}
+@media(max-height:540px) and (orientation:landscape){
+  .folio-title{top:6%;font-size:18vh}
+  .folio .folio-start{bottom:3%;font-size:15px}
+  .folio-index nav{font-size:9vh}
+}
+@media(prefers-reduced-motion:reduce){.folio *{transition:none!important}}

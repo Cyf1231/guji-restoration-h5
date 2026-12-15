@@ -1,0 +1,36 @@
+.jd-simple-main{width:100%;max-width:860px;margin:0 auto;flex:1;padding-bottom:30px}.jd-simple-main .section-heading h1{font-size:34px;text-wrap:balance}.jd-simple-main .section-heading>p{font-size:13px;line-height:1.95;max-width:760px;margin-top:12px}.jd-simple-figure{margin-bottom:25px}.jd-simple-figure img{width:100%;aspect-ratio:4/3;height:auto;object-fit:contain}.jd-simple-figure figcaption,.jd-shape-caption{font-size:10px;line-height:1.9;color:var(--muted);margin-top:10px}.jd-simple-main .jd-question{border-top:1px solid var(--line);padding-top:22px}.jd-simple-main .jd-question>.eyebrow{display:none}.jd-simple-main .jd-question>h2{font-size:24px}.jd-simple-main .jd-question label{font-size:13px;min-height:52px}.jd-simple-main .jd-confirm{max-width:330px}.jd-simple-action{margin-top:20px}.jd-simple-action .primary-button{width:100%;max-width:390px;font-size:13px}.jd-shape-case{border-top:1px solid var(--line);margin-top:28px;padding-top:22px}.jd-shape-case h2{font-size:25px;margin-bottom:10px}.jd-shape-case>p:first-of-type{font-size:12px;color:var(--muted);margin-bottom:18px}.jd-shape-case video{display:block;width:100%;height:auto;aspect-ratio:1280/592;object-fit:contain;background:#e9e3d8}.jd-play-shape{margin-top:18px;font-size:13px;width:100%;max-width:330px}.jd-play-shape:disabled{opacity:.5;cursor:default}.jd-shape-references{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:25px}.jd-shape-references figure{min-width:0}.jd-shape-references img{width:100%;height:180px;object-fit:contain;background:#ebe5da}.jd-shape-references figcaption{font-size:10px;color:var(--muted);margin-top:8px}.jd-final-completion,.jd-complete-record{margin-top:25px}.jd-simple-main .jd-digital-record dl>div{grid-template-columns:40px 1fr}
+@media(max-width:700px){.jd-simple-main .section-heading h1{font-size:28px}.jd-simple-main .section-heading>p{font-size:12px}.jd-simple-main .jd-question>h2{font-size:22px}.jd-simple-main .jd-question label{font-size:13px}.jd-simple-main .primary-button{max-width:none;width:100%;font-size:12px;letter-spacing:.02em;gap:12px}.jd-shape-references{gap:12px}.jd-shape-references img{height:125px}.jd-shape-references figcaption{font-size:9px}.jd-shape-case h2{font-size:23px}.jd-shape-caption{font-size:9px}}
+
+@media(max-width:760px){
+  :is(.jd-cleaning,.jd-imaging) .section-heading{padding:7px 0}
+  :is(.jd-cleaning,.jd-imaging) .section-heading .eyebrow{display:none}
+  :is(.jd-cleaning,.jd-imaging) .section-heading h1{font-size:clamp(17px,5vw,22px);line-height:1.35;margin:0}
+  .jd-cleaning .section-heading>p,.jd-imaging .jd-task-lead p{font-size:13px;line-height:1.45;margin-top:4px}
+  .jd-cleaning .jd-simple-figure,.jd-imaging .jd-scan:has([aria-disabled=true]){width:min(100%,clamp(166px,calc(120svh - 540px),400px));margin:0 auto 6px}
+  .jd-cleaning .jd-question{padding-top:6px}
+  .jd-cleaning .jd-question label{min-height:42px;font-size:14px;padding:6px 9px}
+  .jd-cleaning .primary-button{min-height:44px;padding-block:8px;font-size:15px;margin:0}
+  .jd-cleaning .jd-confirm,.jd-cleaning .jd-simple-action{margin-top:8px}
+  .jd-imaging .jd-step-indicator{padding:5px 0;margin-bottom:6px}
+  .jd-imaging .comparison-keyboard-tip,.jd-imaging .jd-scan:has([aria-disabled=true]) .figure-toolbar{display:none}
+  .jd-imaging .figure-toolbar,.jd-imaging .jd-operation-caption{margin:6px 0;padding:0}
+  .jd-imaging .jd-save-panel,.jd-imaging .jd-digital-record{margin:4px 0 0;padding:8px}
+  .jd-imaging :is(.jd-save-panel,.jd-digital-record) h2{font-size:18px;margin:0 0 4px;line-height:1.4}
+  .jd-imaging .jd-digital-record dl{margin:0;font-size:12px}
+  .jd-imaging .jd-digital-record dl>div{padding:4px 0;gap:5px}
+  .jd-imaging .jd-simulation-footer{margin-top:10px;padding-top:6px}
+  :is(.jd-cleaning,.jd-imaging) .jd-error{margin-top:4px;font-size:13px;line-height:1.45}
+}
+@media(max-width:760px){
+  .jd-cleaning .jd-question>h2{font-size:16px;line-height:1.45}
+  :is(.jd-cleaning,.jd-imaging):has(.jd-error) .section-heading{display:none}
+}
+@media(max-width:350px){
+  .jd-imaging .jd-question label{padding-inline:5px;gap:5px}
+  .jd-imaging:not(:has(.jd-save-panel,.jd-digital-record)) .jd-step-indicator{display:none}
+  .jd-cleaning .section-heading h1{font-size:16px}
+}
+@media(max-width:760px){
+  .jd-cleaning .jd-simple-action .primary-button{min-width:0;max-width:100%;padding-inline:12px}
+  .jd-cleaning .jd-simple-action{min-width:0}
+}
