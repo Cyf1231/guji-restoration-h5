@@ -1,7 +1,13 @@
 /** All image paths are managed here. Source images are retained under their supplied names. */
-declare const __H5_IMAGES__: Record<string, string>;
-const images = __H5_IMAGES__;
-const asset = (name: string) => images[name] ?? import.meta.env.BASE_URL + 'assets/' + name;
+import fast from './fastImages.json';
+import mobile from './mobileImages.json';
+import thumbs from './thumbImages.json';
+declare const __COVER__: string;
+const images: Record<string,string> = { ...fast, ...(window.innerWidth <= 540 ? {...mobile,...thumbs} : {}) };
+const base = import.meta.env.BASE_URL + 'assets/';
+const direct = (file: string) => base + 'fast/' + file + '?view=2';
+const asset = (name: string) => name === 'silk/fragment-1.png' ? __COVER__
+  : images[name] ? direct(images[name]) : base + name;
 
 export const assets = {
   silkFragments: [0,1,2].map(id=>asset(`silk/fragment-${id}.png`)),
@@ -38,28 +44,35 @@ export const assets = {
   jianDuFragileBundle: asset('jian-du/01临时加固 原始状态.jpg'),
 } as const;
 
-// If the browser cannot decode embedded WebP, use the supplied source
-// once, including SVG image layers. Never change the layout or mask geometry.
+// Keep the full-resolution book pair aligned across HTML and SVG layers.
 export function watchImages(root: HTMLElement) {
-  const originals = new Map(Object.keys(images).filter(name => images[name].startsWith('data:image/webp')).map(name => [asset(name), import.meta.env.BASE_URL + 'assets/' + name]));
+  const alternatives = new Map(Object.keys(images).map(name => [asset(name),base + name]));
+  for (const [src, file] of [[assets.interiorDamaged, '27cc2a1df92d415a.webp'], [assets.interiorRepaired, 'cc1d8c7df51c7144.webp']]) {
+    alternatives.set(direct(file), alternatives.get(src)!);
+    alternatives.set(src, direct(file));
+  }
   const failed = new Set<string>();
-  function fallback(node: Element) {
+  function retry(node: Element) {
     const attr = node instanceof HTMLImageElement ? 'src' : 'href';
-    const src = node.getAttribute(attr) || '';
-    const original = originals.get(src);
-    if (!original) return;
-    failed.add(src);
-    node.setAttribute(attr, original);
+    let url = node.getAttribute(attr) || '';
+    if (!alternatives.has(url)) return;
+    failed.add(url);
+    while (failed.has(url) && alternatives.has(url)) url = alternatives.get(url)!;
+    node.setAttribute(attr, url);
   }
   root.addEventListener('error', event => {
     const node = event.target;
-    if (node instanceof HTMLImageElement || node instanceof SVGImageElement) fallback(node);
+    if (node instanceof HTMLImageElement || node instanceof SVGImageElement) retry(node);
   }, true);
   function watch(node: Element) {
-    const src = node.getAttribute('src') || node.getAttribute('href') || '';
-    if (!originals.has(src)) return;
-    if (failed.has(src)) return fallback(node);
-
+    const url = node.getAttribute('src') || node.getAttribute('href') || '';
+    if (!alternatives.has(url)) return;
+    if (failed.has(url)) return retry(node);
+    if (!(node instanceof HTMLImageElement) || node.complete || node.loading === 'lazy') return;
+    const timer = window.setTimeout(() => {
+      if (node.isConnected && !node.complete && node.getAttribute('src') === url) retry(node);
+    }, 8000);
+    node.addEventListener('load', () => window.clearTimeout(timer), {once:true});
   }
   new MutationObserver(records => {
     for (const record of records) {
@@ -70,5 +83,5 @@ export function watchImages(root: HTMLElement) {
         node.querySelectorAll('img,image').forEach(watch);
       }
     }
-  }).observe(root, { childList: true, subtree: true, attributeFilter: ['src', 'href'] });
+  }).observe(root, { childList:true, subtree:true, attributeFilter:['src','href'] });
 }
