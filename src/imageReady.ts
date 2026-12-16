@@ -22,16 +22,34 @@ export function prepare(src: string) {
   return ready;
 }
 
+// Follow the displayed element across a WebP -> original source change.
 export async function decodeImage(image: HTMLImageElement) {
-  if (image.decode) {
-    try { await image.decode(); return; }
-    catch (error) { if (!image.naturalWidth) throw error; }
+  if (!image.naturalWidth || !image.complete) {
+    await new Promise<void>((resolve, reject) => {
+      const finish = () => {
+        window.clearTimeout(timer);
+        image.removeEventListener('load', finish);
+        image.removeEventListener('error', fail);
+        if (image.naturalWidth) resolve();
+        else reject(new Error('Image unavailable'));
+      };
+      const fail = () => {
+        // The capture handler can already have started the original file.
+        if (image.complete && !image.naturalWidth) finish();
+      };
+      const timer = window.setTimeout(finish, 24000);
+      image.addEventListener('load', finish);
+      image.addEventListener('error', fail);
+      if (image.complete) finish();
+    });
   }
-  if (image.complete && image.naturalWidth) return;
-  await new Promise<void>((resolve, reject) => {
-    image.addEventListener('load', () => resolve(), { once: true });
-    image.addEventListener('error', reject, { once: true });
-  });
+  if (!image.decode) return;
+  let timer: number | undefined;
+  try {
+    await Promise.race([image.decode(), new Promise(resolve => { timer = window.setTimeout(resolve, 1500); })]);
+  } catch (error) {
+    if (!image.naturalWidth) throw error;
+  } finally { window.clearTimeout(timer); }
 }
 
 export function usePrepare(...sources: string[]) {
