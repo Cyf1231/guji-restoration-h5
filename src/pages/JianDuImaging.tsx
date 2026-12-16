@@ -1,3 +1,4 @@
+import { usePrepare } from '../imageReady';
 import { assets } from '../assets';
 import type { Dispatch } from 'react';
 import { JianDuLayout } from '../components/JianDuLayout';
@@ -9,6 +10,7 @@ export function JianDuImaging({ state, dispatch, onHome, onOverview, onNext }: {
   state: JianDuState; dispatch: Dispatch<JianDuAction>; onHome: () => void; onOverview: () => void; onNext: () => void;
 }) {
   const task = state.imaging;
+  usePrepare(...(task.started ? [assets.jianDuSeparation] : []));
   return <JianDuLayout onHome={onHome} onBack={onOverview} backLabel="返回任务总览" pageLabel="简牍修护 / 02">
     <main className="jd-task-page jd-imaging">
       {!task.started && <section className="section-heading"><div className="eyebrow">任务 02 · 影像建档</div><h1>02｜留下文字的第一份记录。</h1>
@@ -24,7 +26,7 @@ export function JianDuImaging({ state, dispatch, onHome, onOverview, onNext }: {
             error="请先考虑如何分阶段保存简牍的形态与文字信息。">
             <p>编号能对应每条简牍，正射影像记录位置关系，红外成像有时能让淡墨更清晰。</p>
           </JianDuQuestion>}
-          {task.feedback === 'correct' && !task.started && <><link rel="preload" as="image" href={assets.jianDuInfraredSimulation}/><button className="primary-button jd-start-scan" onClick={() => { dispatch({ type: 'start-imaging' }); requestAnimationFrame(() => { document.querySelector<HTMLElement>('.jd-scan')?.scrollIntoView({ block: 'nearest' }); document.querySelector<HTMLElement>('.jd-scan .comparison-slider')?.focus({ preventScroll: true }); }); }}>开始模拟扫描<span aria-hidden="true">→</span></button></>}
+          {task.feedback === 'correct' && !task.started && <button className="primary-button jd-start-scan" onClick={() => { dispatch({ type: 'start-imaging' }); requestAnimationFrame(() => { document.querySelector<HTMLElement>('.jd-scan')?.scrollIntoView({ block: 'nearest' }); document.querySelector<HTMLElement>('.jd-scan .comparison-slider')?.focus({ preventScroll: true }); }); }}>开始模拟扫描<span aria-hidden="true">→</span></button>}
           {task.started && !task.saved && <section className="jd-save-panel">
             {task.scan === 100 && <div role="status"><h2>模拟影像采集完成</h2>
               <p>红外成像有时能增强墨迹与底材的反差，帮助辨认文字。</p></div>}

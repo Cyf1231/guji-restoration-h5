@@ -1,3 +1,4 @@
+import { usePrepare } from '../imageReady';
 import type { Dispatch } from 'react';
 import { assets } from '../assets';
 import { JianDuLayout } from '../components/JianDuLayout';
@@ -9,6 +10,7 @@ export function JianDuCleaning({ state, dispatch, onHome, onOverview, onNext }: 
   state: JianDuState; dispatch: Dispatch<JianDuAction>; onHome: () => void; onOverview: () => void; onNext: () => void;
 }) {
   const washing = state.cleaning.step === 'wash';
+  usePrepare(washing ? assets.jianDuShapePoster : assets.jianDuWashing);
   const task = washing ? state.cleaning.wash : state.cleaning.separate;
   return <JianDuLayout onHome={onHome} onBack={onOverview} backLabel="返回任务总览" pageLabel={washing ? '简牍修护 / 03B' : '简牍修护 / 03A'}>
     <main key={state.cleaning.step} className="jd-simple-main jd-cleaning">

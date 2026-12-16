@@ -1,3 +1,4 @@
+import { usePrepare } from '../imageReady';
 import { useEffect, useRef, useState } from 'react';
 import type { Dispatch } from 'react';
 import { assets } from '../assets';
@@ -13,6 +14,7 @@ export function JianDuDehydration({ state, dispatch, onHome, onOverview, onSilk 
   const video = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false), [error, setError] = useState(''), [record, setRecord] = useState(false);
   const task = state.dehydration;
+  usePrepare(...(playing || task.played ? assets.silkFragments : []));
   useEffect(() => { const el = video.current; return () => el?.pause(); }, []);
   async function playCase() {
     if (!video.current || playing) return;

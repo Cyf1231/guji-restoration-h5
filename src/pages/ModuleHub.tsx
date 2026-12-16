@@ -1,3 +1,4 @@
+import { usePrepare } from '../imageReady';
 import {useState,useEffect,useRef} from 'react';
 import type { JianDuPage } from '../jianDuState';
 import {assets} from '../assets';
@@ -16,6 +17,9 @@ export function ModuleHub({ jianDuPage, jianDuCompleted, onRestartJianDu, paperP
   const [selected,setSelected]=useState(-1);
   const start=useRef<HTMLButtonElement>(null);
   const first=useRef<HTMLButtonElement>(null);
+  usePrepare(...(selected === 0 && paperPage <= 2 ? [assets.coverDamaged]
+    : selected === 1 && jianDuPage === 'intro' ? [assets.jianDuFragileBundle]
+    : selected === 2 ? assets.silkFragments : []));
   const callbacks=[onPaper,onJianDu,onSilk];
   useEffect(()=>{
     if(selected<0) return;

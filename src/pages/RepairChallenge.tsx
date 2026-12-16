@@ -1,3 +1,5 @@
+import { assets } from '../assets';
+import { usePrepare } from '../imageReady';
 import { useEffect, useRef, useState, type Dispatch } from 'react';
 import { AnswerExpression } from '../components/AnswerExpression';
 import { repairSteps, type RepairState, type RepairAction } from '../repairs';
@@ -6,6 +8,10 @@ import { PrimaryButton } from '../components/Layout';
 
 export function RepairChallenge({ state, dispatch, onResult }: { state: RepairState; dispatch: Dispatch<RepairAction>; onResult: () => void }) {
   const item = repairSteps[state.step];
+  usePrepare(assets.interiorDamaged, assets.interiorRepaired, item.image, item.repairedImage,
+    assets.answerCorrect, assets.answerWrong);
+  const next = repairSteps[state.step + 1];
+  usePrepare(...(state.feedback === 'correct' && next ? [next.repairedImage] : []));
   const complete = state.completed === 4;
   const [expression, setExpression] = useState<{ correct: boolean; key: number } | null>(null);
   const expressionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);

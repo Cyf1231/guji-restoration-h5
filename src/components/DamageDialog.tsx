@@ -1,7 +1,8 @@
+import { decodeImage } from '../imageReady';
 import { useEffect, useRef } from 'react';
 import type { Damage } from '../damages';
 
-export function DamageDialog({ damage, onClose }: { damage: Damage; onClose: () => void }) {
+export function DamageDialog({ damage, onReady, onClose }: { damage: Damage; onReady: () => void; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const fallback = useRef<number | undefined>(undefined);
   function dismiss() {
@@ -15,20 +16,33 @@ export function DamageDialog({ damage, onClose }: { damage: Damage; onClose: () 
 
   useEffect(() => {
     const element = dialog.current!;
+    let cancelled = false;
     const previousFocus = document.activeElement as HTMLElement | null;
-    const scrollY = window.scrollY;
-    const previous = { overflow: document.body.style.overflow, position: document.body.style.position, top: document.body.style.top, width: document.body.style.width };
-    document.body.style.overflow = 'hidden';
-    document.body.style.position = 'fixed';
-    document.body.style.top = `-${scrollY}px`;
-    document.body.style.width = '100%';
-    element.showModal();
+    let restore: (() => void) | undefined;
+    const show = () => {
+      if (cancelled) return;
+      const scrollY = window.scrollY;
+      const { overflow, position, top, width } = document.body.style;
+      Object.assign(document.body.style, { overflow: 'hidden', position: 'fixed', top: -scrollY + 'px', width: '100%' });
+      restore = () => {
+        Object.assign(document.body.style, { overflow, position, top, width });
+        window.scrollTo(0, scrollY);
+        previousFocus?.focus({ preventScroll: true });
+      };
+      element.showModal();
+      onReady();
+    };
+    const image = element.querySelector('img')!;
+    decodeImage(image).then(show, () => {
+      if (cancelled) return;
+      image.src = damage.image;
+      decodeImage(image).then(show, () => { if (!cancelled) onClose(); });
+    });
     return () => {
+      cancelled = true;
       window.clearTimeout(fallback.current);
       element.close();
-      Object.assign(document.body.style, previous);
-      window.scrollTo(0, scrollY);
-      previousFocus?.focus({ preventScroll: true });
+      restore?.();
     };
   }, []);
   return <dialog ref={dialog} className="damage-dialog" aria-labelledby="damage-title" aria-describedby="damage-description"

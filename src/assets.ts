@@ -1,9 +1,14 @@
 /** All image paths are managed here. Source images are retained under their supplied names. */
 import fastImages from './fastImages.json';
+import thumbs from './thumbImages.json';
 import mobileImages from './mobileImages.json';
 // Keep both sides of the scan on the same pixel grid.
-const images: Record<string,string> = window.innerWidth <= 540 && window.innerWidth * window.devicePixelRatio <= 1080
-  ? { ...fastImages, ...mobileImages } : fastImages;
+const phone = window.innerWidth <= 540;
+const images: Record<string,string> = {
+  ...fastImages,
+  ...(phone && window.innerWidth * window.devicePixelRatio <= 1080 ? mobileImages : {}),
+  ...(phone ? thumbs : {}),
+};
 const asset = (name: string) => {
   const webp = images[name];
   return import.meta.env.BASE_URL + 'assets/' + (webp ? 'fast/' + webp : name);

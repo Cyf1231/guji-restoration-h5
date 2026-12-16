@@ -1,3 +1,5 @@
+import { assets } from '../assets';
+import { usePrepare } from '../imageReady';
 import { JianDuLayout } from '../components/JianDuLayout';
 import { PrimaryButton } from '../components/Layout';
 import { jianDuTasks } from '../jianDuTasks';
@@ -8,6 +10,7 @@ export function JianDuOverview({ state, onHome, onBack, onTask }: {
   state: JianDuState; onHome: () => void; onBack: () => void; onTask: (page: JianDuWorkPage) => void;
 }) {
   const completed = completedJianDuTasks(state), current = Math.min(completed, 3), available = [true, isConsolidated(state), state.imaging.saved, isCleaned(state)];
+  usePrepare([assets.jianDuConsolidationSimulation, assets.jianDuNormalSimulation, assets.jianDuSeparation, assets.jianDuShapePoster][current]);
   return <JianDuLayout onHome={onHome} onBack={onBack} overview>
     <main className="jian-du-overview">
       <section className="section-heading"><div className="eyebrow">修护工作台 · 任务总览</div><h1>四项任务，一次修护体验。</h1>

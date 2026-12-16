@@ -1,3 +1,4 @@
+import { usePrepare } from '../imageReady';
 import { useState } from 'react';
 import type { Dispatch } from 'react';
 import { assets } from '../assets';
@@ -12,6 +13,8 @@ export function JianDuConsolidation({ state, dispatch, onHome, onOverview, onNex
   state: JianDuState; dispatch: Dispatch<JianDuAction>; onHome: () => void; onOverview: () => void; onNext: () => void;
 }) {
   const [observing, setObserving] = useState(false), task = state.consolidation, done = isConsolidated(state);
+  usePrepare(assets.answerCorrect, assets.answerWrong);
+  usePrepare(...(task.started ? [assets.jianDuNormalSimulation, assets.jianDuInfraredSimulation] : []));
   return <JianDuLayout onHome={onHome} onBack={onOverview} backLabel="返回任务总览" pageLabel="简牍修护 / 01">
     <main className="jd-task-page jd-consolidation">
       {!state.observed && <section className="section-heading"><div className="eyebrow">任务 01 · 临时加固</div><h1>01｜修复之前，先保护。</h1>

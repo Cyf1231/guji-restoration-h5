@@ -1,3 +1,4 @@
+import { usePrepare } from '../imageReady';
 import { useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { assets } from '../assets';
 import { ModuleHomeNav } from '../components/ModuleHomeNav';
@@ -13,6 +14,8 @@ export function SilkPuzzle({ onHome }: { onHome: () => void }) {
   const [placed, setPlaced] = useState<number[]>([]), [drag, setDrag] = useState<Drag | null>(null), [hint, setHint] = useState('');
   const arena = useRef<HTMLDivElement>(null), board = useRef<HTMLDivElement>(null), active = useRef<ActivePointer | null>(null);
 
+  usePrepare(...assets.silkFragments);
+  usePrepare(...(placed.length ? [assets.silkFront, assets.silkBack] : []));
   const complete = placed.length === silkPieces.length;
   function begin(event: PointerEvent<HTMLButtonElement>, piece: SilkPiece) {
     if (placed.includes(piece.id) || active.current || event.button !== 0 || !event.isPrimary) return;
