@@ -9,6 +9,7 @@ import './jian-du-operations.css';
 import './jian-du-final-tasks.css';
 import './paper-refinements.css';
 import './paper-phone.css';
+import './motion.css';
 
 createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);
 

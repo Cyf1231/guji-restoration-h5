@@ -11,7 +11,7 @@ export function JianDuCleaning({ state, dispatch, onHome, onOverview, onNext }: 
   const washing = state.cleaning.step === 'wash';
   const task = washing ? state.cleaning.wash : state.cleaning.separate;
   return <JianDuLayout onHome={onHome} onBack={onOverview} backLabel="返回任务总览" pageLabel={washing ? '简牍修护 / 03B' : '简牍修护 / 03A'}>
-    <main className="jd-simple-main jd-cleaning">
+    <main key={state.cleaning.step} className="jd-simple-main jd-cleaning">
       <section className="section-heading"><div className="eyebrow">{washing ? '03B 轻柔洗简' : '03A 清理剥离'}</div>
         <h1>{washing ? '03｜轻轻清理，让文字重新显现。' : '03｜小心分离，避免新的损伤。'}</h1>
         <p>{washing ? '淤泥可能遮住墨迹。观察刷具与简条接触的位置。' : '长期埋藏会使简条粘连、纤维脆弱。观察粘连处，判断如何分离。'}</p>

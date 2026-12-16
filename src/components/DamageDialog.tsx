@@ -3,6 +3,16 @@ import type { Damage } from '../damages';
 
 export function DamageDialog({ damage, onClose }: { damage: Damage; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const fallback = useRef<number | undefined>(undefined);
+  function dismiss() {
+    const element = dialog.current;
+    if (!element || fallback.current !== undefined) return;
+    if (!matchMedia('(prefers-reduced-motion: no-preference)').matches) return onClose();
+    element.classList.add('is-closing');
+    // Also release the modal if a browser cancels the exit animation.
+    fallback.current = window.setTimeout(onClose, 220);
+  }
+
   useEffect(() => {
     const element = dialog.current!;
     const previousFocus = document.activeElement as HTMLElement | null;
@@ -14,6 +24,7 @@ export function DamageDialog({ damage, onClose }: { damage: Damage; onClose: () 
     document.body.style.width = '100%';
     element.showModal();
     return () => {
+      window.clearTimeout(fallback.current);
       element.close();
       Object.assign(document.body.style, previous);
       window.scrollTo(0, scrollY);
@@ -21,18 +32,24 @@ export function DamageDialog({ damage, onClose }: { damage: Damage; onClose: () 
     };
   }, []);
   return <dialog ref={dialog} className="damage-dialog" aria-labelledby="damage-title" aria-describedby="damage-description"
-    onCancel={(event) => { event.preventDefault(); onClose(); }}
+    onAnimationEnd={event => {
+      if (event.target === event.currentTarget && event.animationName === 'detail-out') {
+        window.clearTimeout(fallback.current);
+        onClose();
+      }
+    }}
+    onCancel={(event) => { event.preventDefault(); dismiss(); }}
     onClick={(event) => {
       if (event.target !== event.currentTarget) return;
       const rect = event.currentTarget.getBoundingClientRect();
-      if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) onClose();
+      if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dismiss();
     }}>
     <div className="dialog-content">
-      <div className="dialog-top"><span className="eyebrow">病害档案 / {damage.number}</span><button className="close-button" aria-label="关闭病害详情" onClick={onClose} autoFocus>×</button></div>
+      <div className="dialog-top"><span className="eyebrow">病害档案 / {damage.number}</span><button className="close-button" aria-label="关闭病害详情" onClick={dismiss} autoFocus>×</button></div>
       <h2 id="damage-title">{damage.title}</h2>
       <figure className="detail-figure"><img src={damage.image} alt={`${damage.title}的修复前局部细节`} /><figcaption>《长物志》 · 修复前局部</figcaption></figure>
       <p id="damage-description">{damage.description}</p>
-      <button className="dialog-continue" onClick={onClose}>继续观察其他位置 <span aria-hidden="true">↗</span></button>
+      <button className="dialog-continue" onClick={dismiss}>继续观察其他位置 <span aria-hidden="true">↗</span></button>
     </div>
   </dialog>;
 }

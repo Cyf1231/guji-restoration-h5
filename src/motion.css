@@ -1,0 +1,49 @@
+/* Keep the module chooser and the interactive image layers independent. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes page-arrive {
+    from { opacity: 0; transform: translateY(8px) }
+    to { opacity: 1; transform: none }
+  }
+  @keyframes ink-appear { from { opacity: 0 } to { opacity: 1 } }
+  @keyframes detail-in {
+    from { opacity: 0; transform: translateY(5px) scale(.965) }
+    to { opacity: 1; transform: none }
+  }
+  @keyframes detail-out {
+    from { opacity: 1; transform: none }
+    to { opacity: 0; transform: translateY(4px) scale(.975) }
+  }
+  @keyframes settle {
+    from { transform: scale(.975) }
+    60% { transform: scale(1.025) }
+    to { transform: none }
+  }
+
+  .app-shell > main {
+    animation: page-arrive 380ms cubic-bezier(.2,.7,.25,1);
+  }
+  .app-shell .primary-button:enabled:active,
+  .jian-du-task:has(.jd-task-link:active) {
+    scale: .983;
+    transition: scale 80ms ease-out;
+  }
+
+  .paper-session .damage-dialog[open] { animation: detail-in 270ms ease-out }
+  .paper-session .damage-dialog[open]::backdrop { animation: ink-appear 200ms ease-out }
+  .paper-session .damage-dialog[open]:not(.is-closing) #damage-description {
+    animation: page-arrive 260ms ease-out 75ms backwards;
+  }
+  .paper-session .damage-dialog[open].is-closing { animation: detail-out 160ms ease-in forwards }
+  .paper-session .damage-dialog[open].is-closing::backdrop {
+    animation: ink-appear 160ms ease-in reverse forwards;
+  }
+
+  .answer-expression img { animation: settle 320ms ease-out }
+  .repair-feedback.correct, .jd-feedback { animation: ink-appear 240ms ease-out 80ms backwards }
+  .next-repair, .jd-simple-action { animation: ink-appear 240ms ease-out 190ms backwards }
+  .completion, .jd-task-complete, .jd-digital-record, .result-summary,
+  .silk-main > h2 { animation: page-arrive 320ms ease-out }
+  .completion-action, .jd-task-complete > .primary-button, .jd-digital-record > .primary-button,
+  .result-actions, .silk-controls { animation: ink-appear 290ms ease-out 170ms backwards }
+  .scroll-study { animation: settle 360ms ease-out }
+}
