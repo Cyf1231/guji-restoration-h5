@@ -1,18 +1,7 @@
 /** All image paths are managed here. Source images are retained under their supplied names. */
-import fastImages from './fastImages.json';
-import thumbs from './thumbImages.json';
-import mobileImages from './mobileImages.json';
-// Keep both sides of the scan on the same pixel grid.
-const phone = window.innerWidth <= 540;
-const images: Record<string,string> = {
-  ...fastImages,
-  ...(phone && window.innerWidth * window.devicePixelRatio <= 1080 ? mobileImages : {}),
-  ...(phone ? thumbs : {}),
-};
-const asset = (name: string) => {
-  const webp = images[name];
-  return import.meta.env.BASE_URL + 'assets/' + (webp ? 'fast/' + webp + '?direct=1' : name);
-};
+declare const __H5_IMAGES__: Record<string, string>;
+const images = __H5_IMAGES__;
+const asset = (name: string) => images[name] ?? import.meta.env.BASE_URL + 'assets/' + name;
 
 export const assets = {
   silkFragments: [0,1,2].map(id=>asset(`silk/fragment-${id}.png`)),
@@ -49,10 +38,10 @@ export const assets = {
   jianDuFragileBundle: asset('jian-du/01临时加固 原始状态.jpg'),
 } as const;
 
-// Bypass the previous worker's WebP cache. On failure use the supplied source
+// If the browser cannot decode embedded WebP, use the supplied source
 // once, including SVG image layers. Never change the layout or mask geometry.
 export function watchImages(root: HTMLElement) {
-  const originals = new Map(Object.keys(images).map(name => [asset(name), import.meta.env.BASE_URL + 'assets/' + name]));
+  const originals = new Map(Object.keys(images).filter(name => images[name].startsWith('data:image/webp')).map(name => [asset(name), import.meta.env.BASE_URL + 'assets/' + name]));
   const failed = new Set<string>();
   function fallback(node: Element) {
     const attr = node instanceof HTMLImageElement ? 'src' : 'href';
@@ -70,11 +59,7 @@ export function watchImages(root: HTMLElement) {
     const src = node.getAttribute('src') || node.getAttribute('href') || '';
     if (!originals.has(src)) return;
     if (failed.has(src)) return fallback(node);
-    if (!(node instanceof HTMLImageElement) || node.loading === 'lazy' || node.complete) return;
-    const timer = window.setTimeout(() => {
-      if (node.isConnected && !node.complete && node.getAttribute('src') === src) fallback(node);
-    }, 10000);
-    node.addEventListener('load', () => window.clearTimeout(timer), { once: true });
+
   }
   new MutationObserver(records => {
     for (const record of records) {

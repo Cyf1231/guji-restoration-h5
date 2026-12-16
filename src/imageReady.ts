@@ -53,8 +53,9 @@ export async function decodeImage(image: HTMLImageElement) {
 }
 
 export function usePrepare(...sources: string[]) {
-  const key = sources.join('\n');
+  // Avoid joining and splitting multi-megabyte data URLs on every render.
+  const keys = sources.map(src => src.slice(-80)).join('|');
   useEffect(() => {
-    if (key) key.split('\n').forEach(src => { void prepare(src); });
-  }, [key]);
+    sources.forEach(src => { void prepare(src); });
+  }, [keys]);
 }
